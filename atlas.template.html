@@ -1,0 +1,714 @@
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9ecf1; --surface:#f3f5f9; --surface-2:#ffffff;
+    --ink:#161b24; --ink-soft:#48505f; --ink-faint:#828a9b;
+    --line:#d4d9e2; --line-soft:#e2e6ec;
+    --brass:#a9741a; --brass-bright:#c98f22;
+    --coral:#c9432a;
+    --cool:#3f6d8c;
+    --shadow: 0 1px 2px rgba(20,28,44,.06), 0 8px 24px rgba(20,28,44,.06);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","Roboto Mono",Menlo,Consolas,monospace;
+    --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    --maxw:1080px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0e16; --surface:#111725; --surface-2:#18202f;
+      --ink:#e8ebf1; --ink-soft:#a7afc0; --ink-faint:#6b7488;
+      --line:#232c3e; --line-soft:#1a2233;
+      --brass:#e0a53a; --brass-bright:#f2c063;
+      --coral:#ff7059;
+      --cool:#6aa4c8;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    color-scheme: light;
+    --bg:#e9ecf1; --surface:#f3f5f9; --surface-2:#ffffff;
+    --ink:#161b24; --ink-soft:#48505f; --ink-faint:#828a9b;
+    --line:#d4d9e2; --line-soft:#e2e6ec;
+    --brass:#a9741a; --brass-bright:#c98f22; --coral:#c9432a; --cool:#3f6d8c;
+    --shadow: 0 1px 2px rgba(20,28,44,.06), 0 8px 24px rgba(20,28,44,.06);
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#0a0e16; --surface:#111725; --surface-2:#18202f;
+    --ink:#e8ebf1; --ink-soft:#a7afc0; --ink-faint:#6b7488;
+    --line:#232c3e; --line-soft:#1a2233;
+    --brass:#e0a53a; --brass-bright:#f2c063; --coral:#ff7059; --cool:#6aa4c8;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .emoji{font-family:var(--emoji);font-style:normal;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+  a{color:var(--brass);}
+
+  /* ---- masthead ---- */
+  header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);}
+  #starfield{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .hero-scrim{position:absolute;inset:0;background:
+    radial-gradient(120% 80% at 50% -10%, transparent 40%, var(--bg) 88%);
+    pointer-events:none;}
+  .hero-inner{position:relative;padding:88px 24px 64px;max-width:var(--maxw);margin:0 auto;}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--brass);margin:0 0 20px;}
+  h1{font-family:var(--serif);font-weight:600;line-height:1.02;
+    font-size:clamp(38px,7vw,76px);margin:0;letter-spacing:-.01em;
+    text-wrap:balance;max-width:16ch;}
+  h1 em{font-style:italic;color:var(--brass);}
+  .standfirst{font-family:var(--serif);font-size:clamp(17px,2.2vw,22px);
+    color:var(--ink-soft);max-width:56ch;margin:24px 0 0;line-height:1.5;}
+  .bignum{font-family:var(--mono);font-variant-numeric:tabular-nums;
+    font-size:clamp(40px,9vw,104px);font-weight:600;letter-spacing:-.02em;
+    color:var(--ink);line-height:1;margin:40px 0 6px;}
+  .bignum small{color:var(--ink-faint);font-weight:400;font-size:.16em;
+    letter-spacing:.24em;text-transform:uppercase;display:block;margin-top:14px;}
+
+  /* ---- stat strip ---- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;margin:44px 0 0;}
+  .stat{background:var(--surface);padding:18px 20px;}
+  .stat .v{font-family:var(--mono);font-variant-numeric:tabular-nums;
+    font-size:26px;font-weight:600;color:var(--ink);}
+  .stat .l{font-size:12.5px;color:var(--ink-faint);margin-top:4px;line-height:1.35;}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr);}}
+
+  /* ---- sections ---- */
+  section{padding:76px 0;border-bottom:1px solid var(--line-soft);}
+  .plate{font-family:var(--mono);font-size:12px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--brass);margin:0 0 14px;}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4vw,40px);
+    margin:0;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;}
+  .lede{color:var(--ink-soft);max-width:64ch;margin:16px 0 0;font-size:17px;}
+  .lede.narrow{max-width:60ch;}
+
+  /* ---- census ---- */
+  .stack{display:flex;height:44px;border-radius:8px;overflow:hidden;
+    margin:36px 0 14px;border:1px solid var(--line);}
+  .stack span{display:block;height:100%;}
+  .legend{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:8px;}
+  .legend .item{display:flex;align-items:baseline;gap:8px;font-size:13.5px;}
+  .legend .sw{width:11px;height:11px;border-radius:3px;transform:translateY(1px);}
+  .legend .nm{color:var(--ink);}
+  .legend .ct{font-family:var(--mono);color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;font-size:12.5px;}
+
+  .scripts{margin-top:40px;display:grid;gap:9px;}
+  .scr{display:grid;grid-template-columns:120px 1fr 82px;align-items:center;gap:14px;}
+  .scr .name{font-size:14px;color:var(--ink-soft);text-align:right;}
+  .scr .track{background:var(--line-soft);border-radius:5px;height:16px;overflow:hidden;}
+  .scr .fill{height:100%;background:linear-gradient(90deg,var(--cool),var(--brass));
+    border-radius:5px;}
+  .scr .n{font-family:var(--mono);font-variant-numeric:tabular-nums;
+    font-size:13px;color:var(--ink-faint);text-align:right;}
+  @media(max-width:560px){.scr{grid-template-columns:88px 1fr 64px;}}
+
+  /* ---- family constellations ---- */
+  .fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:16px;margin-top:40px;}
+  .fam{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:18px 18px 16px;box-shadow:var(--shadow);}
+  .fam h3{margin:0;font-family:var(--sans);font-size:13px;font-weight:600;
+    letter-spacing:.02em;color:var(--ink-soft);display:flex;
+    justify-content:space-between;align-items:baseline;gap:10px;}
+  .fam h3 .cap{text-transform:capitalize;}
+  .fam h3 .sz{font-family:var(--mono);color:var(--ink-faint);font-weight:400;
+    font-size:12px;}
+  .fam .glyphs{font-family:var(--emoji);font-size:21px;line-height:1.5;
+    margin-top:11px;letter-spacing:1px;word-break:break-word;}
+
+  /* ---- atlas / search ---- */
+  .toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:34px 0 26px;}
+  .search{flex:1;min-width:240px;position:relative;}
+  .search input{width:100%;font-family:var(--mono);font-size:15px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:13px 15px 13px 40px;}
+  .search input:focus{outline:2px solid var(--brass);outline-offset:1px;border-color:transparent;}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    width:17px;height:17px;stroke:var(--ink-faint);fill:none;}
+  .count-note{font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);}
+
+  .atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));
+    gap:14px;}
+  .cell{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:15px 16px;box-shadow:var(--shadow);}
+  .cell .top{display:flex;align-items:center;gap:12px;}
+  .cell .em{font-family:var(--emoji);font-size:30px;line-height:1;}
+  .cell .meta .nm{font-size:13.5px;font-weight:600;color:var(--ink);
+    text-transform:capitalize;}
+  .cell .meta .ct{font-family:var(--mono);font-size:11.5px;color:var(--brass);
+    letter-spacing:.04em;margin-top:2px;}
+  .cell .words{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;}
+  .chip{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);
+    background:var(--surface-2);border:1px solid var(--line-soft);
+    border-radius:6px;padding:2px 7px;}
+  .chip.hit{color:var(--ink);border-color:var(--brass);
+    box-shadow:inset 0 0 0 1px var(--brass);}
+  .empty{color:var(--ink-faint);font-family:var(--mono);font-size:14px;
+    padding:40px 0;text-align:center;}
+
+  /* ---- featured neighbourhoods ---- */
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:16px;margin-top:40px;}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:20px;box-shadow:var(--shadow);}
+  .feat .hd{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .feat .hd .em{font-family:var(--emoji);font-size:38px;line-height:1;}
+  .feat .hd .nm{font-family:var(--serif);font-size:19px;color:var(--ink);
+    text-transform:capitalize;}
+  .feat .hd .near{font-family:var(--emoji);font-size:17px;margin-top:3px;
+    letter-spacing:2px;opacity:.9;}
+  .nbrow{display:grid;grid-template-columns:1fr 46px;align-items:center;
+    gap:10px;margin:7px 0;}
+  .nbrow .w{font-family:var(--mono);font-size:13px;color:var(--ink);position:relative;
+    z-index:1;padding:2px 0;}
+  .nbrow .bar{grid-column:1/2;grid-row:1;height:22px;border-radius:5px;opacity:.22;}
+  .nbrow .val{font-family:var(--mono);font-variant-numeric:tabular-nums;
+    font-size:12px;color:var(--ink-faint);text-align:right;}
+  .nbwrap{display:grid;}
+  .nbwrap>.nbrow>.w{grid-column:1/2;grid-row:1;}
+
+  /* ---- proposals (new emoji) ---- */
+  #propose{--brass:var(--coral);}
+  #propose .plate{color:var(--coral);}
+  .prop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:16px;margin-top:40px;}
+  .prop{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:20px;box-shadow:var(--shadow);position:relative;
+    border-top:3px solid var(--coral);}
+  .prop .glyph{font-size:30px;line-height:1;color:var(--coral);
+    border:2px dashed var(--coral);border-radius:50%;width:52px;height:52px;
+    display:grid;place-items:center;opacity:.8;}
+  .prop .hd{display:flex;align-items:center;gap:14px;}
+  .prop .coined{font-family:var(--serif);font-size:21px;color:var(--ink);}
+  .prop .gloss{color:var(--ink-soft);font-size:14.5px;margin:12px 0 14px;line-height:1.5;}
+  .prop .words{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px;}
+  .prop .gap{font-size:12.5px;color:var(--ink-faint);border-top:1px solid var(--line-soft);
+    padding-top:12px;display:flex;align-items:center;gap:8px;}
+  .prop .gap .em{font-family:var(--emoji);font-size:19px;}
+  .prop .gap b{color:var(--ink-soft);font-weight:600;}
+  .prop .gap .d{font-family:var(--mono);color:var(--coral);
+    font-variant-numeric:tabular-nums;margin-left:auto;}
+
+  /* ---- Plate V expansion ---- */
+  .subhead{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink);margin:56px 0 4px;
+    padding-top:34px;border-top:1px solid var(--line-soft);
+    display:flex;align-items:baseline;gap:12px;}
+  .subhead .ix{color:var(--coral);}
+  .subhead.first{border-top:none;padding-top:0;margin-top:36px;}
+  .sublede{color:var(--ink-soft);max-width:64ch;margin:10px 0 0;font-size:15.5px;}
+
+  /* coverage horizon */
+  .cover-chart{margin:30px 0 6px;display:grid;gap:7px;}
+  .cvrow{display:grid;grid-template-columns:150px 1fr 116px;align-items:center;gap:14px;}
+  .cvrow .nm{font-size:13.5px;color:var(--ink-soft);text-align:right;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cvrow .nm.con{color:var(--ink);font-weight:600;}
+  .cvrow .track{background:var(--line-soft);border-radius:5px;height:18px;overflow:hidden;}
+  .cvrow .fill{height:100%;border-radius:5px;min-width:2px;}
+  .cvrow .fill.con{background:var(--coral);}
+  .cvrow .fill.abs{background:var(--ink-faint);opacity:.5;}
+  .cvrow .meta{font-family:var(--mono);font-size:12px;color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;}
+  .cvrow .meta b{color:var(--ink);font-weight:600;}
+  @media(max-width:560px){.cvrow{grid-template-columns:104px 1fr 92px;}}
+
+  /* gap cards */
+  .gap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+    gap:16px;margin-top:30px;}
+  .gapcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:18px 18px 16px;box-shadow:var(--shadow);}
+  .gapcard .gh{display:flex;justify-content:space-between;align-items:baseline;
+    gap:10px;margin-bottom:4px;}
+  .gapcard .gh .t{font-family:var(--serif);font-size:19px;color:var(--ink);}
+  .gapcard .gh .p{font-family:var(--mono);font-size:11.5px;color:var(--coral);
+    white-space:nowrap;}
+  .gapcard .sub{font-size:12px;color:var(--ink-faint);margin-bottom:13px;}
+  .gapwords{display:flex;flex-wrap:wrap;gap:6px;}
+  .gapword{font-family:var(--mono);font-size:12.5px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--line-soft);
+    border-radius:7px;padding:3px 8px;display:inline-flex;align-items:center;gap:6px;}
+  .gapword .near{font-family:var(--emoji);font-size:13px;opacity:.85;}
+
+  /* probe */
+  .probe-wrap{margin-top:30px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:22px;box-shadow:var(--shadow);}
+  .probe-in{position:relative;max-width:520px;}
+  .probe-in input{width:100%;font-family:var(--mono);font-size:16px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;}
+  .probe-in input:focus{outline:2px solid var(--coral);outline-offset:1px;border-color:transparent;}
+  .verdict-legend{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0 4px;
+    font-size:12.5px;color:var(--ink-soft);}
+  .vdot{width:10px;height:10px;border-radius:50%;display:inline-block;
+    margin-right:6px;transform:translateY(1px);}
+  .v-cov{background:#3f9d6b;} .v-near{background:var(--brass-bright);} .v-un{background:var(--coral);}
+  .probe-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));
+    gap:10px;margin-top:18px;}
+  .pr{display:flex;align-items:center;gap:11px;background:var(--surface-2);
+    border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;
+    border-left:3px solid var(--ink-faint);}
+  .pr.cov{border-left-color:#3f9d6b;} .pr.near{border-left-color:var(--brass-bright);}
+  .pr.un{border-left-color:var(--coral);}
+  .pr .em{font-family:var(--emoji);font-size:24px;line-height:1;}
+  .pr .b .w{font-family:var(--mono);font-size:13.5px;color:var(--ink);}
+  .pr .b .s{font-family:var(--mono);font-size:11px;color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;margin-top:1px;}
+  .pr .b .s .vl{text-transform:uppercase;letter-spacing:.06em;}
+  .pr.cov .vl{color:#3f9d6b;} .pr.near .vl{color:var(--brass);} .pr.un .vl{color:var(--coral);}
+  .probe-note{font-family:var(--mono);font-size:12px;color:var(--ink-faint);margin-top:14px;}
+
+  /* overloaded */
+  .over-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:16px;margin-top:30px;}
+  .overcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:18px;box-shadow:var(--shadow);}
+  .overcard .oh{display:flex;align-items:center;gap:14px;}
+  .overcard .oh .em{font-family:var(--emoji);font-size:34px;line-height:1;}
+  .overcard .oh .nm{font-family:var(--serif);font-size:17px;color:var(--ink);
+    text-transform:capitalize;}
+  .overcard .oh .st{font-family:var(--mono);font-size:11.5px;color:var(--coral);margin-top:2px;}
+  .overcard .doms{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 10px;}
+  .overcard .dtag{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;
+    color:var(--ink-faint);border:1px solid var(--line-soft);border-radius:20px;
+    padding:2px 8px;}
+  .overcard .osamp{font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+    line-height:1.7;}
+
+  /* ---- colophon ---- */
+  #colophon{border-bottom:none;}
+  .colo{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;margin-top:34px;}
+  @media(max-width:720px){.colo{grid-template-columns:1fr;gap:28px;}}
+  .colo h3{font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-faint);margin:0 0 12px;}
+  .colo p{color:var(--ink-soft);font-size:14.5px;margin:0 0 12px;max-width:52ch;}
+  .colo code{font-family:var(--mono);font-size:12.5px;background:var(--surface);
+    border:1px solid var(--line-soft);border-radius:5px;padding:1px 5px;color:var(--ink);}
+  .pipeline{display:grid;gap:2px;background:var(--line);border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;}
+  .step{background:var(--surface);padding:13px 16px;display:grid;
+    grid-template-columns:26px 1fr;gap:12px;align-items:start;}
+  .step .n{font-family:var(--mono);color:var(--brass);font-size:13px;}
+  .step .t{font-size:13.5px;color:var(--ink-soft);}
+  .step .t b{color:var(--ink);font-weight:600;}
+  footer{padding:40px 0 64px;color:var(--ink-faint);font-size:12.5px;
+    font-family:var(--mono);}
+
+  .theme-toggle{position:fixed;top:16px;right:16px;z-index:50;font-family:var(--mono);
+    font-size:12px;letter-spacing:.05em;color:var(--ink-soft);background:var(--surface);
+    border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;}
+  .theme-toggle:hover{color:var(--ink);border-color:var(--brass);}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle colour theme">◐ theme</button>
+
+<header class="hero">
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="hero-scrim"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">A field guide to google/gemma-4-12B-it</p>
+    <h1>An Atlas of the <em>Latent Space</em></h1>
+    <p class="standfirst">Every word a language model can utter is a point in a
+      3,840-dimensional space it taught itself. Here is the complete gazetteer of
+      its output vocabulary — charted, classified, and mapped against the emoji
+      that share its neighbourhoods.</p>
+    <div class="bignum" id="vocabNum">262,144<small>output tokens · one per point in the space</small></div>
+    <div class="stats" id="statStrip"></div>
+  </div>
+</header>
+
+<main>
+  <section id="census" class="wrap">
+    <p class="plate">Plate I — The Census</p>
+    <h2>What is in the vocabulary</h2>
+    <p class="lede">The tokenizer holds 262,144 pieces. Nearly all are fragments of
+      words; the long tail is punctuation, reserved control tokens, digits, raw
+      bytes — and 1,224 pieces that are themselves emoji.</p>
+    <div class="stack" id="catStack"></div>
+    <div class="legend" id="catLegend"></div>
+    <p class="lede narrow" style="margin-top:44px">Letter-bearing tokens span more
+      than twenty writing systems. Latin dominates, but the model reserves real
+      capacity for the scripts of the world — down to a few hundred Cuneiform signs.</p>
+    <div class="scripts" id="scriptBars"></div>
+  </section>
+
+  <section id="families" class="wrap">
+    <p class="plate">Plate II — Constellations</p>
+    <h2>The emoji cluster themselves</h2>
+    <p class="lede">Group the 1,152 distinct emoji tokens purely by their position in
+      Gemma's space — spherical k-means, no labels, no Unicode metadata — and coherent
+      families fall out on their own: animals, faces, food, transit, hearts. The model
+      learned what these pictures <em>mean</em> from context alone.</p>
+    <div class="fam-grid" id="famGrid"></div>
+  </section>
+
+  <section id="atlas" class="wrap">
+    <p class="plate">Plate III — The Gazetteer</p>
+    <h2>Every emoji claims its words</h2>
+    <p class="lede">Assign each word token to its nearest emoji in the space. Because
+      the geometry is meaning, not spelling, the groups come out <em>cross-lingual</em>:
+      one picture gathers its concept across a dozen languages at once. Search a word or
+      a concept.</p>
+    <div class="toolbar">
+      <label class="search">
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="try: church, brain, coffee, blood…" autocomplete="off" spellcheck="false">
+      </label>
+      <span class="count-note" id="atlasCount"></span>
+    </div>
+    <div class="atlas" id="atlasGrid"></div>
+    <div class="empty" id="atlasEmpty" hidden>No emoji owns that word. Try another.</div>
+  </section>
+
+  <section id="means" class="wrap">
+    <p class="plate">Plate IV — Readings</p>
+    <h2>What an emoji means to the model</h2>
+    <p class="lede">For a handful of familiar emoji, the nearest word tokens and the
+      cosine similarity that binds them — plus the emoji that sit closest by. This is
+      the pictogram's semantic fingerprint, read straight off the weights.</p>
+    <div class="feat-grid" id="featGrid"></div>
+  </section>
+
+  <section id="propose" class="wrap">
+    <p class="plate">Plate V — Terra Incognita</p>
+    <h2>Emoji the set is missing</h2>
+    <p class="lede">The emoji vocabulary feels large — 1,152 pictures. Held against
+      everything Gemma <em>knows</em>, it is almost empty. Taking 14,113 of the model's
+      nouns and asking each for its nearest emoji, <b id="uncoveredStat">most</b>
+      have none within reach. Below: where the map runs out, and what belongs in the blank.</p>
+
+    <div class="subhead first"><span class="ix">§ A</span> Where emoji stop</div>
+    <p class="sublede">Sorting the model's nouns by WordNet domain and measuring emoji
+      coverage per domain. Even the two best-served domains — food and animals — leave
+      six of every seven concepts uncharted. The concrete domains are drawn solid; the
+      abstract ones, faint.</p>
+    <div class="cover-chart" id="coverChart"></div>
+
+    <div class="subhead"><span class="ix">§ B</span> Concrete things with no picture</div>
+    <p class="sublede">Real words the model represents, whose closest emoji is only a distant
+      relative. The faint glyph on each chip is the pictogram Gemma reaches for — and misses.</p>
+    <div class="gap-grid" id="gapGrid"></div>
+
+    <div class="subhead"><span class="ix">§ C</span> Is your concept covered?</div>
+    <p class="sublede">Probe the space directly. Type a concrete thing; see the nearest emoji,
+      the cosine that binds them, and the verdict.</p>
+    <div class="probe-wrap">
+      <div class="probe-in">
+        <input id="probeQ" type="search" placeholder="try: dopamine, clarinet, femur, neutron, glacier…"
+          autocomplete="off" spellcheck="false">
+      </div>
+      <div class="verdict-legend">
+        <span><span class="vdot v-cov"></span>covered · cos ≥ 0.30</span>
+        <span><span class="vdot v-near"></span>near-miss · 0.20–0.30</span>
+        <span><span class="vdot v-un"></span>uncharted · &lt; 0.20</span>
+      </div>
+      <div class="probe-res" id="probeRes"></div>
+      <div class="probe-note" id="probeNote"></div>
+    </div>
+
+    <div class="subhead"><span class="ix">§ D</span> Emoji doing double duty</div>
+    <p class="sublede">Where coverage <em>does</em> exist, single emoji carry impossible loads —
+      one picture standing in for a whole field. These are the overworked ones: each is the
+      closest emoji for concepts spanning many domains, and each is a candidate to split.</p>
+    <div class="over-grid" id="overGrid"></div>
+
+    <div class="subhead"><span class="ix">§ E</span> The abstract frontier</div>
+    <p class="sublede">Beyond the concrete lies the harder territory: cohesive regions of meaning
+      that are abstract by nature and have no pictogram at all. Coined names for a few of them.</p>
+    <div class="prop-grid" id="propGrid"></div>
+  </section>
+
+  <section id="colophon" class="wrap">
+    <p class="plate">Colophon</p>
+    <h2>How the atlas was drawn</h2>
+    <div class="colo">
+      <div>
+        <h3>Method</h3>
+        <p>The full vocabulary was read from <code>tokenizer.json</code> directly, sidestepping the
+          brand-new <code>gemma4_unified</code> architecture. Because the model ties its input and output
+          embeddings, the <code>[262144 × 3840]</code> embedding matrix <em>is</em> the output projection — the
+          model's own map of every token it can emit.</p>
+        <p>That single tensor was streamed out of the 24&nbsp;GB safetensors and converted from bf16 by
+          hand — <b>the 12-billion-parameter model was never loaded</b>. Rows were L2-normalised so cosine
+          similarity is a plain dot product. Emoji grouping and family discovery are spherical k-means over
+          those vectors.</p>
+        <p>To find <em>concrete</em> gaps (Plate V), distance-from-emoji alone won't do — it just
+          re-discovers abstractness. So WordNet supplies an independent signal: every noun is tagged by
+          semantic domain (<code>animal</code>, <code>food</code>, <code>artifact</code>…) and specificity
+          (tree depth), and coverage is measured <em>within</em> each domain.</p>
+        <p style="color:var(--ink-faint)">A note on honesty: emoji co-occur with web boilerplate in
+          training data, so raw neighbourhoods carry noise (filtered here). The cosine thresholds (0.20 / 0.30)
+          and WordNet sense-picking are judgement calls, not ground truth — the gaps are real, their exact
+          edges are a reading.</p>
+      </div>
+      <div>
+        <h3>Pipeline</h3>
+        <div class="pipeline">
+          <div class="step"><span class="n">01</span><span class="t"><b>Enumerate</b> — 262,144 tokens decoded from the fast-tokenizer vocab.</span></div>
+          <div class="step"><span class="n">02</span><span class="t"><b>Classify</b> — category + Unicode script for every piece.</span></div>
+          <div class="step"><span class="n">03</span><span class="t"><b>Extract</b> — the tied embedding matrix, bf16→fp32, normalised.</span></div>
+          <div class="step"><span class="n">04</span><span class="t"><b>Group</b> — each word to its nearest emoji; k-means for families.</span></div>
+          <div class="step"><span class="n">05</span><span class="t"><b>Chart</b> — WordNet domains + coverage per domain reveal the blanks.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wrap" id="foot"></footer>
+</main>
+
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+(function(){
+  const P = JSON.parse(document.getElementById('payload').textContent);
+  const fmt = n => n.toLocaleString('en-US');
+  const cap = s => s;
+
+  // ---- stat strip ----
+  const pctMatch = (100*P.words_matched/P.words_scanned).toFixed(1);
+  const stats = [
+    [fmt(P.n_emoji), 'distinct emoji tokens, each a point in the space'],
+    ['20+', 'writing systems, from Latin to Cuneiform'],
+    [fmt(P.families.length), 'emoji families found by clustering alone'],
+    ['3,840', 'dimensions of meaning per token'],
+  ];
+  document.getElementById('statStrip').innerHTML = stats.map(s=>
+    `<div class="stat"><div class="v">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('');
+
+  // ---- census stacked bar ----
+  const catColors = {word:'var(--brass)',punct:'#7b8aa6',special:'#5f6d86',
+    emoji:'var(--coral)',number:'#4f8a8b',byte:'#9a7bb0',whitespace:'#c2c8d2'};
+  const catLabel = {word:'word fragments',punct:'punctuation',special:'reserved / control',
+    emoji:'emoji',number:'numbers',byte:'raw bytes',whitespace:'whitespace'};
+  const total = P.vocab_size;
+  const cats = Object.entries(P.categories);
+  document.getElementById('catStack').innerHTML = cats.map(([k,v])=>
+    `<span style="width:${100*v/total}%;background:${catColors[k]||'#888'}" title="${catLabel[k]}: ${fmt(v)}"></span>`).join('');
+  document.getElementById('catLegend').innerHTML = cats.map(([k,v])=>
+    `<span class="item"><span class="sw" style="background:${catColors[k]||'#888'}"></span>
+      <span class="nm">${catLabel[k]||k}</span>
+      <span class="ct">${fmt(v)} · ${(100*v/total).toFixed(v/total<0.01?2:1)}%</span></span>`).join('');
+
+  // ---- script bars ----
+  const scripts = Object.entries(P.scripts);
+  const smax = scripts[0][1];
+  document.getElementById('scriptBars').innerHTML = scripts.map(([k,v])=>
+    `<div class="scr"><div class="name">${k}</div>
+      <div class="track"><div class="fill" style="width:${(100*v/smax).toFixed(1)}%"></div></div>
+      <div class="n">${fmt(v)}</div></div>`).join('');
+
+  // ---- families ----
+  document.getElementById('famGrid').innerHTML = P.families.map(f=>{
+    const label = f.label.slice(0,3).join(' · ');
+    return `<div class="fam">
+      <h3><span class="cap">${label}</span><span class="sz">${f.size} emoji</span></h3>
+      <div class="glyphs">${f.emojis.slice(0,44).join('')}</div></div>`;
+  }).join('');
+
+  // ---- atlas (searchable) ----
+  const grid = document.getElementById('atlasGrid');
+  const empty = document.getElementById('atlasEmpty');
+  const countEl = document.getElementById('atlasCount');
+  function renderAtlas(q){
+    q = (q||'').trim().toLowerCase();
+    let groups = P.groups;
+    if(q){
+      groups = P.groups.filter(g =>
+        g.n.toLowerCase().includes(q) || g.w.some(w=>w.toLowerCase().includes(q)));
+    }
+    countEl.textContent = q
+      ? `${groups.length} emoji match "${q}"`
+      : `${P.groups.length} emoji · ${fmt(P.words_matched)} words matched`;
+    empty.hidden = groups.length>0;
+    grid.innerHTML = groups.map(g=>{
+      const words = g.w.map(w=>{
+        const hit = q && w.toLowerCase().includes(q);
+        return `<span class="chip${hit?' hit':''}">${w}</span>`;
+      }).join('');
+      return `<div class="cell"><div class="top">
+        <div class="em">${g.e}</div>
+        <div class="meta"><div class="nm">${g.n}</div>
+          <div class="ct">${g.c} words</div></div></div>
+        <div class="words">${words}</div></div>`;
+    }).join('');
+  }
+  renderAtlas('');
+  document.getElementById('q').addEventListener('input', e=>renderAtlas(e.target.value));
+
+  // ---- featured neighbourhoods ----
+  function lerp(a,b,t){return Math.round(a+(b-a)*t);}
+  function ramp(t){ // cool -> brass
+    const c=[74,134,173], w=[224,165,58];
+    return `rgb(${lerp(c[0],w[0],t)},${lerp(c[1],w[1],t)},${lerp(c[2],w[2],t)})`;
+  }
+  document.getElementById('featGrid').innerHTML = P.featured.map(f=>{
+    const smax = Math.max(...f.nb.map(x=>x[1]));
+    const rows = f.nb.map(([w,s])=>{
+      const t = smax? s/smax : 0;
+      return `<div class="nbrow"><div class="nbwrap">
+        <span class="bar" style="width:${(t*100).toFixed(0)}%;background:${ramp(t)}"></span>
+        <span class="w">${w}</span></div>
+        <span class="val">${s.toFixed(2)}</span></div>`;
+    }).join('');
+    return `<div class="feat"><div class="hd">
+      <div class="em">${f.e}</div>
+      <div><div class="nm">${f.n}</div>
+        <div class="near">${f.ne.join(' ')}</div></div></div>
+      ${rows}</div>`;
+  }).join('');
+
+  // ---- proposals (curated from the far-from-emoji clusters) ----
+  const COIN = {
+    remarkable:['The Sublime','Awe at something exceptional — praise past the reach of 👍 and 🔥.'],
+    decisions:['The Deliberation','Weighing options, trade-offs, strategy — the act of deciding.'],
+    requirement:['The Advisory','Guidance offered: a suggestion, recommendation, or stated need.'],
+    categories:['The Partition','Sorting the world into kinds — taxonomy, routes, segments.'],
+    employees:['The Cohort','A defined group of people bound by a role, not a feeling.'],
+    database:['The System','A bounded technical construct — network, framework, platform.'],
+    represents:['The Signifies','X stands for, reflects, or points to Y — pure reference.'],
+    organization:['The Construct','An abstract bounded entity: an org, an environment, an app.'],
+  };
+  const wanted = ['remarkable','decisions','requirement','categories','employees','database','represents','organization'];
+  const byFirst = {};
+  P.proposals.forEach(p=>{byFirst[p.w[0]] = p;});
+  const chosen = wanted.map(k=>byFirst[k]).filter(Boolean);
+  document.getElementById('propGrid').innerHTML = chosen.map(p=>{
+    const [name,gloss] = COIN[p.w[0]] || [p.w[0],''];
+    const words = p.w.slice(0,8).map(w=>`<span class="chip">${w}</span>`).join('');
+    return `<div class="prop">
+      <div class="hd"><div class="glyph emoji">◌</div><div class="coined">${name}</div></div>
+      <div class="gloss">${gloss}</div>
+      <div class="words">${words}</div>
+      <div class="gap">nearest emoji: <span class="em">${p.ne}</span>
+        <b>${p.nen}</b><span class="d">cos ${p.ns.toFixed(2)}</span></div></div>`;
+  }).join('');
+
+  // ---- Plate V §A: coverage horizon ----
+  const cov = P.coverage;
+  const cvmax = Math.max(...cov.map(d=>d.pct), 1);
+  document.getElementById('coverChart').innerHTML = cov.map(d=>
+    `<div class="cvrow">
+      <div class="nm${d.concrete?' con':''}">${d.label}</div>
+      <div class="track"><div class="fill ${d.concrete?'con':'abs'}"
+        style="width:${Math.max(1.5,100*d.pct/cvmax)}%"></div></div>
+      <div class="meta"><b>${d.pct}%</b> · ${fmt(d.n)}</div></div>`).join('');
+  const cn = cov.reduce((a,d)=>a+d.n,0);
+  const cc = cov.reduce((a,d)=>a+Math.round(d.n*d.pct/100),0);
+  document.getElementById('uncoveredStat').textContent =
+    `${Math.round(100*(cn-cc)/cn)}% of them (${fmt(cn-cc)} of ${fmt(cn)})`;
+
+  // ---- Plate V §B: concrete gap cards ----
+  document.getElementById('gapGrid').innerHTML = P.gaps.map(d=>{
+    const words = d.words.map(g=>
+      `<span class="gapword" title="nearest emoji: ${g.en} · cos ${g.s.toFixed(2)}">${g.w}<span class="near emoji">${g.e}</span></span>`).join('');
+    return `<div class="gapcard">
+      <div class="gh"><div class="t">${d.label}</div><div class="p">${d.pct}% covered</div></div>
+      <div class="sub">${fmt(d.n_gaps)} concrete concepts with no close emoji</div>
+      <div class="gapwords">${words}</div></div>`;
+  }).join('');
+
+  // ---- Plate V §C: coverage probe ----
+  const search = P.search;
+  const byWord = {}; search.forEach(r=>{byWord[r.w]=r;});
+  const DEFAULT_PROBE = ['saxophone','waffle','otter','zucchini','trombone','comet',
+    'clarinet','femur','dopamine','neutron','pancreas','walnut'];
+  function verdict(s){ return s>=P.cover_hi?['cov','covered']:s>=P.cover_lo?['near','near-miss']:['un','uncharted']; }
+  const probeRes=document.getElementById('probeRes'), probeNote=document.getElementById('probeNote');
+  function renderProbe(q){
+    q=(q||'').trim().toLowerCase();
+    let rows;
+    if(!q){ rows = DEFAULT_PROBE.map(w=>byWord[w]).filter(Boolean); }
+    else{
+      const exact = byWord[q];
+      rows = search.filter(r=>r.w!==q && r.w.includes(q)).slice(0,29);
+      if(exact) rows.unshift(exact);
+    }
+    probeRes.innerHTML = rows.map(r=>{
+      const [cls,label]=verdict(r.s);
+      return `<div class="pr ${cls}"><div class="em">${r.e}</div>
+        <div class="b"><div class="w">${r.w}</div>
+        <div class="s"><span class="vl">${label}</span> · cos ${r.s.toFixed(2)}</div></div></div>`;
+    }).join('');
+    if(!q) probeNote.textContent = `Showing examples · searching ${fmt(search.length)} concrete, picture-able nouns.`;
+    else if(!rows.length) probeNote.textContent = `"${q}" isn't in the sampled ${fmt(search.length)}-noun set — try a more common, concrete thing.`;
+    else probeNote.textContent = `${rows.length} match${rows.length===1?'':'es'} for "${q}".`;
+  }
+  renderProbe('');
+  document.getElementById('probeQ').addEventListener('input', e=>renderProbe(e.target.value));
+
+  // ---- Plate V §D: overloaded emoji ----
+  document.getElementById('overGrid').innerHTML = P.overloaded.map(o=>{
+    const tags = o.domains.map(d=>`<span class="dtag">${d}</span>`).join('');
+    return `<div class="overcard"><div class="oh"><div class="em">${o.e}</div>
+      <div><div class="nm">${o.en}</div>
+        <div class="st">nearest for ${o.n} concepts · ${o.ndom} domains</div></div></div>
+      <div class="doms">${tags}</div>
+      <div class="osamp">${o.sample.join(' · ')}</div></div>`;
+  }).join('');
+
+  // ---- footer ----
+  document.getElementById('foot').innerHTML =
+    `${P.model} · vocab ${fmt(P.vocab_size)} · embeddings [${fmt(P.vocab_size)}×3,840] bf16, tied · `+
+    `charted ${new Date().getFullYear()} from the model's own weights.`;
+
+  // ---- theme toggle ----
+  const root = document.documentElement;
+  const tog = document.getElementById('themeToggle');
+  tog.addEventListener('click', ()=>{
+    const cur = root.getAttribute('data-theme')
+      || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    const next = cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme', next);
+    drawStars();
+  });
+
+  // ---- starfield / constellation hero ----
+  const cv = document.getElementById('starfield');
+  const ctx = cv.getContext('2d');
+  const HERO_EMOJI = ['✨','⭐','🌟','💫','🔭','🌙','☄️','🪐'];
+  let pts=[];
+  function css(v){return getComputedStyle(root).getPropertyValue(v).trim();}
+  function drawStars(){
+    const host = cv.parentElement;
+    const w = host.clientWidth, h = host.clientHeight;
+    const dpr = Math.min(devicePixelRatio||1, 2);
+    cv.width = w*dpr; cv.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    if(!pts.length || pts._w!==w){
+      pts = Array.from({length: Math.round(w*h/9000)}, ()=>({
+        x:Math.random()*w, y:Math.random()*h,
+        r:Math.random()*1.4+0.3, big:Math.random()<0.04}));
+      pts._w = w;
+    }
+    const ink = css('--ink'); const brass = css('--brass');
+    // faint constellation lines to nearest neighbour
+    ctx.strokeStyle = brass; ctx.globalAlpha=0.10; ctx.lineWidth=0.6;
+    for(let i=0;i<pts.length;i++){
+      let best=1e9,bj=-1;
+      for(let j=i+1;j<Math.min(pts.length,i+18);j++){
+        const d=(pts[i].x-pts[j].x)**2+(pts[i].y-pts[j].y)**2;
+        if(d<best){best=d;bj=j;}
+      }
+      if(bj>=0 && best<12000){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);
+        ctx.lineTo(pts[bj].x,pts[bj].y);ctx.stroke();}
+    }
+    for(const p of pts){
+      ctx.globalAlpha = p.big?0.5:0.28;
+      ctx.fillStyle = p.big?brass:ink;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  drawStars();
+  let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{pts=[];drawStars();},150);});
+})();
+</script>

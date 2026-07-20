@@ -1,0 +1,444 @@
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9ecf1; --surface:#f3f5f9; --surface-2:#ffffff;
+    --ink:#161b24; --ink-soft:#48505f; --ink-faint:#828a9b;
+    --line:#d4d9e2; --line-soft:#e2e6ec;
+    --grounded:#1c8f66;
+    --shadow:0 1px 2px rgba(20,28,44,.06),0 8px 24px rgba(20,28,44,.06);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","Roboto Mono",Menlo,Consolas,monospace;
+    --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    --accent:#a9741a; --maxw:1060px;
+  }
+  @media (prefers-color-scheme: dark){:root{
+    --bg:#0a0e16; --surface:#111725; --surface-2:#18202f;
+    --ink:#e8ebf1; --ink-soft:#a7afc0; --ink-faint:#6b7488;
+    --line:#232c3e; --line-soft:#1a2233; --grounded:#37c98f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  }}
+  :root[data-theme="light"]{color-scheme:light;
+    --bg:#e9ecf1;--surface:#f3f5f9;--surface-2:#fff;--ink:#161b24;--ink-soft:#48505f;
+    --ink-faint:#828a9b;--line:#d4d9e2;--line-soft:#e2e6ec;--grounded:#1c8f66;
+    --shadow:0 1px 2px rgba(20,28,44,.06),0 8px 24px rgba(20,28,44,.06);}
+  :root[data-theme="dark"]{color-scheme:dark;
+    --bg:#0a0e16;--surface:#111725;--surface-2:#18202f;--ink:#e8ebf1;--ink-soft:#a7afc0;
+    --ink-faint:#6b7488;--line:#232c3e;--line-soft:#1a2233;--grounded:#37c98f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .emoji{font-family:var(--emoji);font-style:normal;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+  b{font-weight:600;}
+
+  /* ---- top nav ---- */
+  .booknav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .booknav .inner{max-width:var(--maxw);margin:0 auto;padding:10px 24px;display:flex;
+    align-items:center;gap:18px;flex-wrap:wrap;}
+  .booknav .brand{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink);
+    white-space:nowrap;}
+  .booknav .tabs{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto;}
+  .booknav button{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--ink-soft);
+    background:none;border:none;border-radius:7px;padding:6px 10px;cursor:pointer;white-space:nowrap;}
+  .booknav button:hover{color:var(--ink);background:var(--surface);}
+  .booknav button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0;}
+  .booknav button .rn{color:var(--accent);margin-right:5px;}
+  .theme-toggle{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);background:var(--surface);
+    border:1px solid var(--line);border-radius:7px;padding:5px 9px;cursor:pointer;}
+
+  /* ---- chapters ---- */
+  .chapter{display:none;animation:fade .4s ease;}
+  .chapter.on{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  section.blk{padding:60px 0;border-bottom:1px solid var(--line-soft);}
+  section.blk:last-child{border-bottom:none;}
+
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 18px;}
+  h1{font-family:var(--serif);font-weight:600;line-height:1.02;font-size:clamp(38px,7vw,72px);
+    margin:0;letter-spacing:-.01em;text-wrap:balance;}
+  h1 em{font-style:italic;color:var(--accent);}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,4vw,38px);margin:0;
+    line-height:1.08;letter-spacing:-.01em;text-wrap:balance;}
+  h3.sub{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink);margin:48px 0 4px;padding-top:30px;border-top:1px solid var(--line-soft);}
+  h3.sub.first{border-top:none;padding-top:0;margin-top:34px;}
+  .standfirst{font-family:var(--serif);font-size:clamp(18px,2.3vw,23px);color:var(--ink-soft);
+    max-width:56ch;margin:24px 0 0;line-height:1.5;}
+  .lede{color:var(--ink-soft);max-width:64ch;margin:14px 0 0;font-size:16px;}
+  .lede.s{font-size:15px;}
+
+  /* ---- chapter header ---- */
+  .chead{padding:56px 0 8px;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;
+    border-bottom:2px solid var(--accent);margin-bottom:8px;}
+  .chead .rn{font-family:var(--serif);font-size:clamp(50px,10vw,96px);line-height:.8;color:var(--accent);
+    font-style:italic;}
+  .chead .who .nm{font-family:var(--serif);font-size:clamp(28px,4.5vw,44px);color:var(--ink);line-height:1;}
+  .chead .who .meta{font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);margin-top:8px;
+    letter-spacing:.02em;}
+  .chead .verdict{margin-left:auto;text-align:right;font-family:var(--mono);font-size:11.5px;
+    color:var(--ink-faint);max-width:22ch;}
+  .chead .verdict b{color:var(--accent);}
+
+  /* ---- stat tiles ---- */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:30px 0 0;}
+  .tile{background:var(--surface);padding:16px 18px;}
+  .tile .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:24px;font-weight:600;color:var(--ink);}
+  .tile .v .u{font-size:13px;color:var(--ink-faint);font-weight:400;}
+  .tile .l{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.35;}
+  @media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr);}}
+
+  /* ---- stacks & bars ---- */
+  .stack{display:flex;height:40px;border-radius:8px;overflow:hidden;margin:24px 0 12px;border:1px solid var(--line);}
+  .stack span{display:block;height:100%;}
+  .legend{display:flex;flex-wrap:wrap;gap:12px 22px;}
+  .legend .item{display:flex;align-items:baseline;gap:7px;font-size:13px;}
+  .legend .sw{width:10px;height:10px;border-radius:3px;transform:translateY(1px);}
+  .legend .ct{font-family:var(--mono);color:var(--ink-faint);font-size:12px;font-variant-numeric:tabular-nums;}
+  .bars{margin-top:26px;display:grid;gap:8px;}
+  .bar{display:grid;grid-template-columns:120px 1fr 78px;align-items:center;gap:14px;}
+  .bar .nm{font-size:13.5px;color:var(--ink-soft);text-align:right;}
+  .bar .track{background:var(--line-soft);border-radius:5px;height:15px;overflow:hidden;}
+  .bar .fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--ink-faint),var(--accent));}
+  .bar .n{font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);text-align:right;font-variant-numeric:tabular-nums;}
+  @media(max-width:560px){.bar{grid-template-columns:84px 1fr 64px;}}
+
+  /* ---- featured / evidence ---- */
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:26px;}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);}
+  .feat .hd{display:flex;align-items:center;gap:13px;margin-bottom:12px;}
+  .feat .hd .em{font-family:var(--emoji);font-size:34px;line-height:1;}
+  .feat .hd .nm{font-family:var(--serif);font-size:18px;color:var(--ink);text-transform:capitalize;}
+  .feat .hd .near{font-family:var(--emoji);font-size:15px;margin-top:2px;letter-spacing:2px;opacity:.85;}
+  .nb{display:grid;grid-template-columns:1fr 44px;align-items:center;gap:8px;margin:5px 0;}
+  .nb .wc{position:relative;display:flex;align-items:center;height:22px;}
+  .nb .bar2{position:absolute;left:0;height:100%;border-radius:5px;opacity:.2;background:var(--accent);}
+  .nb .w{font-family:var(--mono);font-size:12.5px;color:var(--ink);position:relative;padding-left:7px;}
+  .nb .val{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);text-align:right;font-variant-numeric:tabular-nums;}
+
+  /* ---- families ---- */
+  .fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:26px;}
+  .fam{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);}
+  .fam h4{margin:0;font-size:12.5px;font-weight:600;color:var(--ink-soft);text-transform:capitalize;
+    display:flex;justify-content:space-between;}
+  .fam h4 .sz{font-family:var(--mono);color:var(--ink-faint);font-weight:400;font-size:11.5px;text-transform:none;}
+  .fam .glyphs{font-family:var(--emoji);font-size:20px;line-height:1.5;margin-top:9px;word-break:break-word;}
+
+  /* ---- groups ---- */
+  .grp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:26px;}
+  .cell{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow);}
+  .cell .top{display:flex;align-items:center;gap:11px;}
+  .cell .em{font-family:var(--emoji);font-size:28px;line-height:1;}
+  .cell .nm{font-size:13px;font-weight:600;color:var(--ink);text-transform:capitalize;}
+  .cell .ct{font-family:var(--mono);font-size:11px;color:var(--accent);margin-top:2px;}
+  .cell .words{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;}
+  .chip{font-family:var(--mono);font-size:11px;color:var(--ink-soft);background:var(--surface-2);
+    border:1px solid var(--line-soft);border-radius:6px;padding:2px 6px;}
+  .chip.hit{color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent);}
+
+  /* ---- gaps ---- */
+  .gap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:26px;}
+  .gapcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);}
+  .gapcard .gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+  .gapcard .gh .t{font-family:var(--serif);font-size:18px;color:var(--ink);}
+  .gapcard .gh .p{font-family:var(--mono);font-size:11px;color:var(--accent);}
+  .gapcard .sub{font-size:11.5px;color:var(--ink-faint);margin:2px 0 11px;}
+  .gapwords{display:flex;flex-wrap:wrap;gap:5px;}
+  .gapword{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line-soft);border-radius:7px;padding:3px 7px;display:inline-flex;gap:5px;align-items:center;}
+  .gapword .ne{font-family:var(--emoji);font-size:12px;opacity:.8;}
+
+  /* ---- probe ---- */
+  .probe{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);}
+  .probe input{width:100%;max-width:500px;font-family:var(--mono);font-size:15px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 15px;}
+  .probe input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent;}
+  .vleg{display:flex;gap:15px;flex-wrap:wrap;margin:14px 0 2px;font-size:12px;color:var(--ink-soft);}
+  .vdot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;}
+  .v-cov{background:var(--grounded);}.v-near{background:#d99b2c;}.v-un{background:#d8492f;}
+  .pres{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;margin-top:16px;}
+  .pr{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line-soft);
+    border-radius:10px;padding:9px 11px;border-left:3px solid var(--ink-faint);}
+  .pr.cov{border-left-color:var(--grounded);}.pr.near{border-left-color:#d99b2c;}.pr.un{border-left-color:#d8492f;}
+  .pr .em{font-family:var(--emoji);font-size:22px;}
+  .pr .w{font-family:var(--mono);font-size:13px;color:var(--ink);}
+  .pr .s{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:1px;font-variant-numeric:tabular-nums;}
+  .pnote{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);margin-top:12px;}
+
+  /* ---- frontispiece spectrum ---- */
+  .spectrum{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:40px 0 0;}
+  @media(max-width:760px){.spectrum{grid-template-columns:1fr;}}
+  .mcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;
+    box-shadow:var(--shadow);border-top:4px solid var(--mc);}
+  .mcard .mk{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);}
+  .mcard .nm{font-family:var(--serif);font-size:23px;color:var(--ink);margin:3px 0 2px;}
+  .mcard .tk{font-size:12.5px;color:var(--ink-soft);}
+  .mcard .big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:44px;font-weight:600;
+    color:var(--mc);margin:18px 0 0;line-height:1;}
+  .mcard .biglab{font-size:11.5px;color:var(--ink-faint);margin-top:4px;}
+  .mcard .gr{margin-top:16px;}
+  .mcard .gr .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft);margin-bottom:4px;}
+  .mcard .gr .lab b{font-family:var(--mono);color:var(--mc);}
+  .mcard .gtrack{height:8px;background:var(--line-soft);border-radius:4px;overflow:hidden;}
+  .mcard .gfill{height:100%;border-radius:4px;background:var(--mc);}
+  .mcard .verdict{font-size:12.5px;color:var(--ink-soft);margin-top:16px;line-height:1.5;}
+
+  /* ---- byte shatter ---- */
+  .shatter{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:20px;box-shadow:var(--shadow);overflow-x:auto;}
+  .shrow{display:flex;align-items:center;gap:14px;margin:8px 0;font-family:var(--mono);font-size:13px;white-space:nowrap;}
+  .shrow .em{font-family:var(--emoji);font-size:24px;width:34px;}
+  .shrow .arr{color:var(--ink-faint);}
+  .tokchip{border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink-soft);
+    background:var(--surface-2);font-variant-numeric:tabular-nums;}
+  .tokchip.shared{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+
+  /* ---- grounding heatmap ---- */
+  .heat{margin-top:30px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);}
+  .heat .hrow{display:grid;grid-template-columns:170px repeat(3,1fr);border-top:1px solid var(--line-soft);}
+  .heat .hrow:first-child{border-top:none;}
+  .heat .hhead{background:var(--surface-2);}
+  .heat .hhead .cellh{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--ink-soft);padding:12px 10px;text-align:center;border-left:1px solid var(--line-soft);}
+  .heat .rlab{padding:9px 12px;display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink);}
+  .heat .rlab .em{font-family:var(--emoji);font-size:19px;}
+  .heat .rlab .mw{font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
+  .heat .hc{border-left:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;padding:9px 6px;}
+  .heat .hc .num{position:relative;z-index:1;font-weight:600;}
+  .scorebars{display:grid;gap:12px;margin-top:26px;max-width:640px;}
+  .sb{display:grid;grid-template-columns:150px 1fr 54px;align-items:center;gap:14px;}
+  .sb .nm{font-size:14px;color:var(--ink);text-align:right;}
+  .sb .track{height:22px;background:var(--line-soft);border-radius:6px;overflow:hidden;}
+  .sb .fill{height:100%;border-radius:6px;}
+  .sb .v{font-family:var(--mono);font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;}
+
+  /* ---- pager & colophon ---- */
+  .pager{display:flex;justify-content:space-between;gap:12px;padding:36px 0 8px;}
+  .pager button{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);background:var(--surface);
+    border:1px solid var(--line);border-radius:9px;padding:11px 16px;cursor:pointer;max-width:46%;text-align:left;}
+  .pager button:hover:not(:disabled){color:var(--ink);border-color:var(--accent);}
+  .pager button:disabled{opacity:.35;cursor:default;}
+  .pager button .k{display:block;font-size:10.5px;color:var(--ink-faint);letter-spacing:.1em;text-transform:uppercase;}
+  .colo p{color:var(--ink-soft);font-size:14.5px;max-width:60ch;margin:0 0 12px;}
+  .colo code{font-family:var(--mono);font-size:12.5px;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:5px;padding:1px 5px;color:var(--ink);}
+  footer{padding:30px 0 60px;color:var(--ink-faint);font-size:12px;font-family:var(--mono);}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+
+<nav class="booknav">
+  <div class="inner">
+    <span class="brand">Three Tokenizers, Three Fates</span>
+    <div class="tabs" id="tabs"></div>
+    <button class="theme-toggle" id="themeToggle">◐</button>
+  </div>
+</nav>
+
+<main class="wrap" id="book"></main>
+
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+(function(){
+  const P = JSON.parse(document.getElementById('payload').textContent);
+  const fmt = n => n.toLocaleString('en-US');
+  const M = P.compare.models, ORDER = P.compare.order;
+  const RN = ["Ⅰ","Ⅱ","Ⅲ"];
+
+  const catColors={word:'var(--accent)',punct:'#7b8aa6',special:'#5f6d86',emoji:'#d8492f',
+    number:'#4f8a8b',byte:'#c07b3a',whitespace:'#c2c8d2'};
+  const catLabel={word:'word fragments',punct:'punctuation',special:'reserved / control',
+    emoji:'emoji',number:'numbers',byte:'raw bytes',whitespace:'whitespace'};
+
+  // ---------- shared renderers ----------
+  function tiles(m){
+    const d=P[m];
+    const t=[[fmt(d.vocab),'','output tokens'],
+      [fmt(d.single_emoji),'','emoji that are single tokens'],
+      [d.n_scripts,'','writing systems'],
+      [d.grounding.toFixed(0),'/100','emoji grounding score']];
+    return `<div class="tiles">${t.map(x=>`<div class="tile"><div class="v">${x[0]}<span class="u">${x[1]}</span></div><div class="l">${x[2]}</div></div>`).join('')}</div>`;
+  }
+  function census(m){
+    const d=P[m], total=d.vocab;
+    const cats=Object.entries(d.categories);
+    const stack=`<div class="stack">${cats.map(([k,v])=>`<span style="width:${100*v/total}%;background:${catColors[k]||'#888'}" title="${catLabel[k]||k}: ${fmt(v)}"></span>`).join('')}</div>
+      <div class="legend">${cats.map(([k,v])=>`<span class="item"><span class="sw" style="background:${catColors[k]||'#888'}"></span><span>${catLabel[k]||k}</span><span class="ct">${(100*v/total).toFixed(1)}%</span></span>`).join('')}</div>`;
+    const scr=Object.entries(d.scripts).slice(0,12);
+    const smax=scr.length?scr[0][1]:1;
+    const bars=`<div class="bars">${scr.map(([k,v])=>`<div class="bar"><div class="nm">${k}</div><div class="track"><div class="fill" style="width:${Math.max(2,100*v/smax)}%"></div></div><div class="n">${fmt(v)}</div></div>`).join('')}</div>`;
+    return stack+`<h3 class="sub">Writing systems the vocabulary reaches</h3><p class="lede s">Letter-bearing tokens by dominant Unicode script (top 12 of ${d.n_scripts}).</p>`+bars;
+  }
+  function featured(m){
+    const d=P[m];
+    return `<div class="feat-grid">${d.featured.map(f=>{
+      const smax=Math.max(...f.nb.map(x=>x[1]),0.001);
+      const rows=f.nb.slice(0,6).map(([w,s])=>`<div class="nb"><div class="wc"><span class="bar2" style="width:${Math.max(4,100*s/smax)}%"></span><span class="w">${w}</span></div><span class="val">${s.toFixed(2)}</span></div>`).join('');
+      return `<div class="feat"><div class="hd"><div class="em">${f.e}</div><div><div class="nm">${f.n}</div><div class="near">${f.ne.slice(0,4).join(' ')}</div></div></div>${rows}</div>`;
+    }).join('')}</div>`;
+  }
+  function families(m){
+    return `<div class="fam-grid">${P[m].families.map(f=>`<div class="fam"><h4><span>${f.label.slice(0,3).join(' · ')}</span><span class="sz">${f.size}</span></h4><div class="glyphs">${f.emojis.slice(0,40).join('')}</div></div>`).join('')}</div>`;
+  }
+  function groups(m){
+    return `<div class="grp-grid">${P[m].groups.map(g=>`<div class="cell"><div class="top"><div class="em">${g.e}</div><div><div class="nm">${g.n}</div><div class="ct">${g.c} words</div></div></div><div class="words">${g.w.slice(0,10).map(w=>`<span class="chip">${w}</span>`).join('')}</div></div>`).join('')}</div>`;
+  }
+  function gaps(m){
+    return `<div class="gap-grid">${P[m].gaps.map(d=>`<div class="gapcard"><div class="gh"><div class="t">${d.label}</div><div class="p">${d.pct}% covered</div></div><div class="sub">${fmt(d.n_gaps)} concrete concepts with no close emoji</div><div class="gapwords">${d.words.map(g=>`<span class="gapword" title="nearest ${g.e} · cos ${g.s.toFixed(2)}">${g.w}<span class="ne emoji">${g.e}</span></span>`).join('')}</div></div>`).join('')}</div>`;
+  }
+
+  // ---------- chapters ----------
+  const chapters=[];
+
+  // Frontispiece
+  chapters.push({key:'front', tab:'Frontispiece', accent:'#a9741a', render(){
+    const cards=ORDER.map(m=>{const c=M[m];
+      return `<div class="mcard" style="--mc:${c.accent}"><div class="mk">${c.maker}</div><div class="nm">${c.name}</div><div class="tk">${c.params} · ${c.tokenizer}</div>
+        <div class="big">${fmt(c.single_emoji)}</div><div class="biglab">emoji that survive as a single token</div>
+        <div class="gr"><div class="lab"><span>emoji grounding</span><b>${c.grounding.toFixed(0)}/100</b></div><div class="gtrack"><div class="gfill" style="width:${c.grounding}%"></div></div></div>
+        <div class="verdict">${({gemma:'Emoji are first-class words. Perfectly grounded.',qwen:'Emoji survive as byte-merges. Grounded but noisy.',ministral:'Emoji shatter into shared bytes. Ungrounded.'})[m]}</div></div>`;
+    }).join('');
+    return `<section class="blk"><p class="eyebrow">A comparative field study · three 2025–26 models</p>
+      <h1>Three Tokenizers,<br><em>Three Fates</em></h1>
+      <p class="standfirst">A language model's ability to think in emoji is decided by its <em>tokenizer</em> — before a single step of training. We took the same 1,152 emoji and 40,000 words and asked three models of similar size where each concept lives in its output-projection space. Their answers could not be more different.</p>
+      <div class="spectrum">${cards}</div>
+      <h3 class="sub">How to read this book</h3>
+      <p class="lede">Each model gets a chapter — its census, its writing systems, and what its emoji actually <em>mean</em> to it. The final chapter, <b>The Grounding Test</b>, measures all three on one ruler. Every concept is compared at the concept level: encoded by each tokenizer, mean-pooled in its own geometry, so three very different vocabularies become directly comparable.</p></section>`;
+  }});
+
+  // Model chapters
+  ORDER.forEach((m,i)=>{
+    chapters.push({key:m, tab:M[m].name.split(' · ')[0], rn:RN[i], accent:M[m].accent, render(){
+      const d=P[m];
+      const head=`<div class="chead"><div class="rn">${RN[i]}</div><div class="who"><div class="nm">${d.name}</div>
+        <div class="meta">${d.maker} · ${d.params} · ${d.tokenizer} · ${d.release} · hidden ${fmt(d.hidden)}</div></div>
+        <div class="verdict"><b>grounding ${d.grounding.toFixed(0)}/100</b><br>${({gemma:'emoji are words',qwen:'emoji are byte-merges',ministral:'emoji are raw bytes'})[m]}</div></div>`;
+      let body=`<section class="blk">${head}<h3 class="sub first">The census</h3>
+        <p class="lede">${fmt(d.vocab)} output tokens. ${d.id==='gemma'?'Nearly 1,200 are dedicated emoji.':'Almost none survive as a single emoji token — '+d.single_emoji+' in all.'}</p>
+        ${tiles(m)}${census(m)}</section>`;
+
+      // emoji reading section — the evidence
+      const verdictLine={gemma:'Read the columns: every emoji sits exactly where its meaning lives. Gemma reasons about pictures the way it reasons about words.',
+        qwen:'A split fate. ❤️ still gathers hearts across languages — <span class="emoji">cuore, cœur, jantung</span> — yet many glyphs (🔥, 🎮, 💊) collapse onto a generic "emoji" attractor. Grounding holds for the commonest emoji and frays for the rest.',
+        ministral:'The nearest words are noise. ❤️ pulls oncology and onions; 🔥 pulls larvae and caviar. With emoji dissolved into shared bytes, there is no semantic home to find.'}[m];
+      body+=`<section class="blk"><h3 class="sub first">What its emoji mean</h3>
+        <p class="lede">The nearest words to a familiar emoji, with the cosine that binds them — the pictogram's fingerprint, read from the weights. ${verdictLine}</p>
+        ${featured(m)}</section>`;
+
+      if(m==='ministral'){
+        body+=`<section class="blk"><h3 class="sub first">Why: the byte shattering</h3>
+          <p class="lede">Ministral's Tekken tokenizer has no emoji tokens for the astral plane. Each emoji becomes a run of raw UTF-8 byte tokens — and they all begin with the <b>same</b> leading byte. Pooling those bytes yields a vector shaped by byte structure, not meaning, so ❤️ and 💙 end up no closer than strangers.</p>
+          <div class="shatter" id="shatter"></div></section>`;
+      }
+      if(P[m].families){
+        const famLede={gemma:'Clustering the emoji vectors with no labels — and coherent families fall out on their own: animals, faces, food, hearts. The model learned what these pictures mean from context alone.',
+          qwen:'Clustering the emoji vectors with no labels. Some families cohere by meaning; others lean on the byte structure the merges left behind.',
+          ministral:'Clustering the emoji vectors with no labels reveals the tell: these families group by Unicode <em>byte value</em>, not meaning. 🔥 fire lands beside 🥧 pie and 💥 explosion because their code points are adjacent. It is alphabetical order for pictures — proximity without sense.'}[m];
+        body+=`<section class="blk"><h3 class="sub first">${m==='ministral'?'Families by byte, not meaning':'Constellations'}</h3>
+          <p class="lede">${famLede}</p>${families(m)}</section>`;
+      }
+      if(P[m].groups){
+        body+=`<section class="blk"><h3 class="sub first">Each emoji claims its words</h3>
+          <p class="lede">Assigning every word to its nearest emoji. Because the geometry is meaning, the groups come out cross-lingual — one picture gathering its concept across a dozen languages.</p>${groups(m)}</section>`;
+      }
+      if(P[m].islands){
+        body+=`<section class="blk"><h3 class="sub first">Islands of meaning</h3>
+          <p class="lede">Most of Qwen's emoji vacuum up thousands of unrelated words — the smiley <span class="emoji">🙂</span> alone "owns" 1,443. But a few glyphs survived as coherent tokens and still gather their concept, even across languages. The exceptions that prove the rule:</p>
+          <div class="grp-grid">${P[m].islands.map(g=>`<div class="cell"><div class="top"><div class="em">${g.e}</div><div><div class="nm">${g.n}</div><div class="ct">${g.c} words</div></div></div><div class="words">${g.w.slice(0,8).map(w=>`<span class="chip">${w}</span>`).join('')}</div></div>`).join('')}</div></section>`;
+      }
+      if(P[m].gaps){
+        body+=`<section class="blk"><h3 class="sub first">Concrete things with no picture</h3>
+          <p class="lede">Words Gemma represents whose closest emoji is only a distant relative — the specific concepts the emoji set never got. Probe it:</p>
+          <div class="probe"><input id="probeQ" type="search" placeholder="try: dopamine, clarinet, femur, neutron…" autocomplete="off" spellcheck="false">
+            <div class="vleg"><span><span class="vdot v-cov"></span>covered ≥0.30</span><span><span class="vdot v-near"></span>near-miss</span><span><span class="vdot v-un"></span>uncharted &lt;0.20</span></div>
+            <div class="pres" id="pres"></div><div class="pnote" id="pnote"></div></div>
+          ${gaps(m)}</section>`;
+      }
+      return body;
+    }});
+  });
+
+  // The Grounding Test
+  chapters.push({key:'test', tab:'The Test', rn:'Ⅳ', accent:'#1c8f66', render(){
+    const per=P.compare.per;
+    function heatColor(pct){const t=pct/100;return `color-mix(in srgb, var(--grounded) ${Math.round(t*100)}%, var(--surface-2))`;}
+    const rows=per.map(r=>`<div class="hrow"><div class="rlab"><span class="em">${r.e}</span><span>= <b>${r.mean}</b></span></div>${ORDER.map(m=>`<div class="hc" style="background:${heatColor(r.pct[m])}" title="${m}: top word '${r.top[m]}'"><span class="num" style="color:${r.pct[m]>55?'#fff':'var(--ink-soft)'}">${r.pct[m].toFixed(0)}</span></div>`).join('')}</div>`).join('');
+    const bars=ORDER.map(m=>`<div class="sb"><div class="nm">${M[m].name.split(' · ')[0]}</div><div class="track"><div class="fill" style="width:${M[m].grounding}%;background:${M[m].accent}"></div></div><div class="v" style="color:${M[m].accent}">${M[m].grounding.toFixed(0)}</div></div>`).join('');
+    return `<section class="blk"><div class="chead"><div class="rn">Ⅳ</div><div class="who"><div class="nm">The Grounding Test</div><div class="meta">one ruler for all three</div></div></div>
+      <h3 class="sub first">The measure</h3>
+      <p class="lede">For an emoji with one obvious meaning — ❤️ is <em>love</em>, 🐶 is <em>dog</em> — where does that meaning word rank among all 40,000 words by cosine to the emoji? A grounded model puts it at the very top (100th percentile). An ungrounded one puts it near random (~50th). Averaged over 40 emoji:</p>
+      <div class="scorebars">${bars}</div>
+      <h3 class="sub">Every emoji, every model</h3>
+      <p class="lede">Each cell is the meaning-word's percentile — how strongly the model ties the glyph to its concept. Greener is more grounded. Read down a column to see a model's mind; read across a row to watch one emoji's fortunes change.</p>
+      <div class="heat"><div class="hrow hhead"><div class="rlab" style="font-family:var(--mono);font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em">emoji = meaning</div>${ORDER.map(m=>`<div class="cellh">${M[m].name.split(' · ')[0]}</div>`).join('')}</div>${rows}</div>
+      <h3 class="sub">What it means</h3>
+      <p class="lede">The three models are, by every other measure, peers — their <em>word</em> semantics are all excellent (king ≈ queen everywhere). The gulf is specifically in emoji, and it tracks one thing only: whether the tokenizer preserved emoji as coherent tokens. Gemma's SentencePiece kept 1,197 of them; Qwen's byte-BPE kept emoji-specific merges; Mistral's Tekken kept eight. The mind that results was fixed the moment the vocabulary was drawn.</p>
+      <section class="blk colo" style="border:none;padding-bottom:0"><h3 class="sub first">Colophon</h3>
+        <p>Every concept — emoji or word — is represented in a model by encoding its string, gathering the row-normalised <code>lm_head</code> vectors of its tokens, mean-pooling, and renormalising. Cosine is then a dot product. Gemma is tied (<code>lm_head</code> = embeddings, 262k×3,840); Qwen and Ministral use their true untied output projections, streamed tensor-by-tensor from safetensors — the Ministral shard fetched by HTTP range request, ~1.3&nbsp;GB, no model loaded.</p>
+        <p style="color:var(--ink-faint)">Honesty: mean-pooling raw byte tokens recovers byte structure, not meaning — which is exactly why the byte-level models score low, and is the finding, not a bug. The grounding metric uses 40 hand-picked unambiguous emoji; WordNet domains and the 0.20/0.30 cosine cuts are judgement calls. All three are excellent models; this measures one narrow, specific thing.</p></section>
+      </section>`;
+  }});
+
+  // ---------- nav + paging ----------
+  const book=document.getElementById('book'), tabs=document.getElementById('tabs');
+  tabs.innerHTML=chapters.map((c,i)=>`<button data-i="${i}">${c.rn?`<span class="rn">${c.rn}</span>`:''}${c.tab}</button>`).join('');
+  function show(i){
+    const c=chapters[i];
+    document.documentElement.style.setProperty('--accent', c.accent);
+    book.innerHTML=`<div class="chapter on">${c.render()}${pager(i)}</div>`;
+    tabs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));
+    window.scrollTo(0,0);
+    if(c.key==='ministral') drawShatter();
+    if(P[c.key] && P[c.key].gaps) initProbe(c.key);
+    localStorage && localStorage.setItem('ttf_ch', i);
+  }
+  function pager(i){
+    const prev=i>0?chapters[i-1]:null, next=i<chapters.length-1?chapters[i+1]:null;
+    return `<div class="pager">
+      <button ${prev?`onclick="__go(${i-1})"`:'disabled'}>${prev?`<span class="k">← Previous</span>${prev.tab}`:''}</button>
+      <button style="text-align:right" ${next?`onclick="__go(${i+1})"`:'disabled'}>${next?`<span class="k">Next →</span>${next.tab}`:''}</button></div>
+      <footer>Three Tokenizers, Three Fates · charted from model weights · ${ORDER.map(m=>M[m].name).join(' · ')}</footer>`;
+  }
+  window.__go=show;
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i);});
+
+  // byte shatter (Ministral)
+  function drawShatter(){
+    const host=document.getElementById('shatter'); if(!host)return;
+    const rows=[['😂',[[119685,1],[1152,0],[1130,0]]],['🔥',[[119685,1],[1148,0],[1165,0]]],
+      ['🐶',[[119685,1],[1144,0],[1182,0]]],['💙',[[119685,1],[1146,0],[1153,0]]],['❤️',[[3221,0],[1157,0],[1164,0],[1239,0],[1184,0],[1143,0]]]];
+    host.innerHTML=rows.map(([e,toks])=>`<div class="shrow"><span class="em">${e}</span><span class="arr">→</span>${toks.map(([t,sh])=>`<span class="tokchip${sh?' shared':''}">${t}</span>`).join('')}</div>`).join('')
+      +`<div class="shrow" style="margin-top:12px;color:var(--ink-faint);font-size:11.5px;white-space:normal">Token <span class="tokchip shared" style="display:inline-block;margin:0 3px">119685</span> — the 0xF0 astral-plane prefix byte — is shared by 😂 🔥 🐶 💙. Their vectors overlap by construction, not by meaning.</div>`;
+  }
+
+  // probe (Gemma)
+  function initProbe(m){
+    const inp=document.getElementById('probeQ'); if(!inp)return;
+    const S=P[m].search, HI=P[m].cover_hi, LO=P[m].cover_lo, byW={};S.forEach(r=>byW[r.w]=r);
+    const DEF=['saxophone','freezer','zucchini','trombone','clarinet','femur','dopamine','neutron','pancreas','walnut','turbine','kayak'];
+    const verdict=s=>s>=HI?['cov','covered']:s>=LO?['near','near-miss']:['un','uncharted'];
+    const pres=document.getElementById('pres'), pnote=document.getElementById('pnote');
+    function run(q){q=(q||'').trim().toLowerCase();let rows;
+      if(!q)rows=DEF.map(w=>byW[w]).filter(Boolean);
+      else{const ex=byW[q];rows=S.filter(r=>r.w!==q&&r.w.includes(q)).slice(0,29);if(ex)rows.unshift(ex);}
+      pres.innerHTML=rows.map(r=>{const[c,l]=verdict(r.s);return `<div class="pr ${c}"><div class="em">${r.e}</div><div><div class="w">${r.w}</div><div class="s">${l} · cos ${r.s.toFixed(2)}</div></div></div>`;}).join('');
+      pnote.textContent=!q?`Showing examples · ${fmt(S.length)} concrete nouns searchable.`:(rows.length?`${rows.length} match${rows.length===1?'':'es'}.`:`"${q}" isn't in the sampled set.`);
+    }
+    run(''); inp.addEventListener('input',e=>run(e.target.value));
+  }
+
+  // theme
+  document.getElementById('themeToggle').addEventListener('click',()=>{
+    const r=document.documentElement,cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+
+  const start=(localStorage && +localStorage.getItem('ttf_ch'))||0;
+  show(start<chapters.length?start:0);
+})();
+</script>

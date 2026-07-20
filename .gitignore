@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Large generated matrices (regenerate from model weights — see README)
+*.npy
+
+# Large intermediate data (derived from the models; the final payloads are
+# already embedded in docs/*.html)
+tokens.jsonl
+analysis.json
+summary.json
+concepts.json
+new_emoji.json
+payload.json
+payload_*.json
+book_payload.json
+
+# Downloaded model files (tokenizer + weight shard for Ministral)
+models/
+
+# OS / editor cruft
+.DS_Store
+*.log
+
+# Root-level built HTML (canonical published copies live in docs/)
+/atlas.html
+/book.html

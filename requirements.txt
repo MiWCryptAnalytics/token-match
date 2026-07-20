@@ -1,0 +1,7 @@
+# Pipeline dependencies (no torch needed — matrices are read straight from
+# safetensors and converted from bf16 by hand).
+tokenizers>=0.21
+emoji>=2.14
+safetensors>=0.5
+numpy>=2.0
+nltk>=3.9
