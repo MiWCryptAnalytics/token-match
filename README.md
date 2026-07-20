@@ -2,6 +2,10 @@
 
 **Emoji and the latent space of language models.**
 
+🔗 **Live site: https://miwcryptanalytics.github.io/token-match/**
+&nbsp;·&nbsp; [the book](https://miwcryptanalytics.github.io/token-match/book.html)
+&nbsp;·&nbsp; [the atlas](https://miwcryptanalytics.github.io/token-match/atlas.html)
+
 Every token a language model can emit is a point in the high-dimensional space
 of its output projection. This project charts that space through the emoji
 hidden inside it — first for one model in depth, then across three to show a
